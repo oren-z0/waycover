@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waycover</title>
+    <meta name="description" content="Waycover asks single-signer wallets to require both secp256k1 and secp521r1, plus a SHRINCS leaf, until 31 December 2029. It does not take a side between Waystone and Hashstone.">
+    <meta name="author" content="Waycover">
+    <link rel="canonical" href="https://waycover.org/">
+    <meta name="theme-color" id="themeColor" content="#f7f8fa">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preload" href="fonts/Roboto-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://waycover.org/">
+    <meta property="og:site_name" content="Waycover">
+    <meta property="og:title" content="Waycover">
+    <meta property="og:description" content="We are in the dark. A wallet default while Bitcoin decides which curve it is willing to trust.">
+    <meta property="og:locale" content="en_US">
+
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Waycover">
+    <meta name="twitter:description" content="We are in the dark. A wallet default while Bitcoin decides which curve it is willing to trust.">
+
+    <script>
+    (function () {
+        var key = "waycover-theme";
+        var query = new URLSearchParams(location.search).get("theme");
+        var saved = null;
+        try { saved = localStorage.getItem(key); } catch (e) {}
+        var theme = query === "light" || query === "dark" ? query
+            : saved === "light" || saved === "dark" ? saved
+            : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        var meta = document.getElementById("themeColor");
+        if (meta) meta.content = theme === "dark" ? "#2f3740" : "#f7f8fa";
+    })();
+    </script>
+</head>
+<body>
+    <div class="topline">
+        <button id="themeToggle" class="theme-toggle" type="button" hidden title="Switch light / dark"></button>
+    </div>
+
+    <header class="masthead">
+        <img class="logo" src="logo.svg" alt="Waycover mark: a hash whose crossbars are tildes">
+        <div>
+            <h1>Waycover</h1>
+            <p class="subtitle">Both curves, until we can see.</p>
+        </div>
+    </header>
+
+    <p class="opening">We are in the dark.</p>
+
+    <p>There are two proposals on the table that would give Bitcoin a new kind of protection. Pay-to-merkle-root, <code>P2MR</code>, hides more than one way to spend under a single output. <a href="https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789">Waystone</a> and <a href="https://hashstone.org">Hashstone</a> agree on that machinery. They do not agree which elliptic curve an ordinary wallet should be willing to rely on. Each treats a different curve as sufficient, and offers the other as an option.</p>
+
+    <p>Waycover does not choose between them. It asks the people who build wallet apps and hardware wallets to ship a stricter default than either proposal seems to recommend.</p>
+
+    <section id="ask">
+        <h2>What Waycover asks</h2>
+
+        <p>The request covers the default offered to a single signer: one seed, typically held on one device. Which soft fork activates is separate. A wallet agrees with Waycover when all four of the following hold.</p>
+
+        <h3>1. Both curves on the everyday leaf</h3>
+        <p>One leaf requires a <code>secp256k1</code> signature and a <code>secp521r1</code> (a.k.a P-521) signature. Ordinary payments spend this leaf. Two signatures cost more than one. If either curve still holds, that signature is enough to refuse the spend.</p>
+
+        <h3>2. SHRINCS, plus a curve, on the other leaf</h3>
+        <p>The other leaf requires a <a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md">SHRINCS</a> signature and a signature from at least one of the two curves. SHRINCS is hash-based, so a failure of elliptic curves does not by itself strand the coin. The curve sits beside it because stateful SHRINCS depends on state, and if the state is lost, reused, or misused by whoever was trusted with it, the curve signature is what stands in the way - it slows that attacker.</p>
+
+        <h3>3. A warning on every other single-signer setup</h3>
+        <p>A different arrangement is allowed. Some cost less to spend, because they put fewer signatures on chain, or smaller ones. Before such a wallet is created, a warning has to carry the fact that the setup is weaker than this default and is not recommended for a large amount.</p>
+
+        <h3>4. A public refusal to freeze coins</h3>
+        <p>The developers publicly reject a later change to the Bitcoin protocol made to freeze coins stolen from cryptographically broken P2MR methods, or to freeze other coins that might be stolen from such method in the future. That failure is not grounds for the protocol to take coins from the people who now hold them, or from people who decide to keep holding them in insecure P2MR methods.</p>
+
+        <p>By agreeing with Waycover, the wallet's developers accept the four requirements above, at least until 31&nbsp;December 2029. That leaves enough time to assess the risk of using a single elliptic curve.</p>
+
+        <p>Multisig and custom script-based spending policies are outside the four requirements above. By Multisig we mean several signing devices, each with its own seed.</p>
+    </section>
+
+    <section id="both">
+        <h2>Why both curves</h2>
+
+        <p><strong>256 bits may be too small</strong></p>
+
+        <p>In December 2026, <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">Anthropic and OpenAI</a> said that, while testing unreleased models, each of them had found weaknesses in some of the cryptography that protects the internet. The weaknesses are in the mathematics and have always been there. They are not publishing the method, they name no system, and they say the findings are not an immediate threat to the public. <a href="https://www.theblock.co/news/ecosystems/2026-12-12-bitcoin-cryptographer-says-moving-to-new-signature-cryptography-has-to-be-bitcoins-top-priority-455046">Coverage since</a> has described them as a way for ordinary computers to break some elliptic curves, at a cost estimated in the hundreds of millions to billions of dollars. Neither laboratory has said that <code>secp256k1</code> is among those curves, and no break of it has been published. If a 256-bit curve did become cheap to break that way, coins at reused addresses would be exposed first, and a public key revealed in an unconfirmed transaction could be recovered in time for the spend to be replaced.</p>
+
+        <p>Waystone's conclusion is that a new output should not depend on a 256-bit curve by itself, and that Bitcoin should have somewhere else to go before a break is published. The curve they move toward is <code>secp521r1</code>, the largest standardized prime-field curve. In support of trusting it, they point to <a href="https://www.anthropic.com/research/ecdsa-curve-origins">work Anthropic published in October 2026</a>, which recovered the seeds of the NIST curves, <code>secp521r1</code> included. The seeds are output from an ordinary random-number generator, started from a clock. Waystone at first intended that P2MR would not support <code>secp256k1</code> at all. It later added a <code>secp256k1</code> signature as an optional further requirement for spending, on top of the new scheme rather than instead of it. SHRINCS is there for a path whose assumption is SHA-256, which Bitcoin already depends on.</p>
+
+        <p><strong><code>secp521r1</code> may be wrong as the sole signature</strong></p>
+
+        <p>The objection on the other side is about this curve, and about the new code that would check signatures on it.</p>
+
+        <p><code>secp256k1</code> has been under every bitcoin since the genesis block. <code>secp521r1</code> has been under none of them. What these proposals would add is Schnorr verification on that curve: new consensus code, in implementations that have spent their lives on <code>secp256k1</code>. A defect in a new verifier is a different failure from a curve that turns out to offer less margin than hoped. If <code>secp521r1</code> is the only signature on the coin, the defect is enough to lose it.</p>
+
+        <p>There is a separate reservation about where the curve comes from. <code>secp521r1</code> is a NIST curve. Learning how its seed was generated answers the fear of a planted seed.</p>
+
+    </section>
+
+    <section id="name">
+        <h2>Put it in your name</h2>
+
+        <p>If you support this default, put <code>#Waycover</code> in the name of your account. On X, Nostr, and anywhere else the name travels with what you write.</p>
+
+    </section>
+
+    <section id="wallets">
+        <h2>Wallets that have agreed</h2>
+
+        <p>A wallet is listed here when its developers have said in public that it does the four things above, and that it will keep them through 31&nbsp;December 2029. Waycover records the agreement but does not audit the wallet.</p>
+
+        <p>&lt;TBD&gt;</p>
+        <!-- Replace the line above with a list once a wallet qualifies:
+        <ul>
+            <li><a href="https://example.com/the-statement">Wallet name</a></li>
+        </ul>
+        -->
+    </section>
+
+    <section id="sources">
+        <h2>Sources</h2>
+        <ul>
+            <li><a href="https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789">Waystone</a>, the proposal, on Delving Bitcoin.</li>
+            <li><a href="https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789/114">A note in that thread</a> on what an address labeled safe against a weak <code>secp256k1</code> makes visible, and on the freeze argument that label invites.</li>
+            <li><a href="https://hashstone.org">Hashstone</a>, and the <a href="https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835">Delving Bitcoin thread</a>.</li>
+            <li><a href="https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835/42">A criticism in that thread</a> of keeping standalone <code>secp256k1</code> as a way to resist a future freeze.</li>
+            <li><a href="https://hashcover.org">Hashcover</a>, the earlier proposal Hashstone extends.</li>
+            <li><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP-360</a>, pay-to-merkle-root.</li>
+            <li><a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md">SHRINCS</a>, the hash-based signature scheme.</li>
+        </ul>
+    </section>
+
+    <footer class="colophon">
+        <div class="footer-meta">
+            <div>Last updated: 21&nbsp;December 2026</div>
+        </div>
+    </footer>
+
+    <script>
+    (function () {
+        var key = "waycover-theme";
+        var root = document.documentElement;
+        var button = document.getElementById("themeToggle");
+        var meta = document.getElementById("themeColor");
+
+        function paint(theme) {
+            root.dataset.theme = theme;
+            if (meta) meta.content = theme === "dark" ? "#2f3740" : "#f7f8fa";
+            button.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        }
+
+        button.hidden = false;
+        paint(root.dataset.theme === "dark" ? "dark" : "light");
+        button.addEventListener("click", function () {
+            var next = root.dataset.theme === "dark" ? "light" : "dark";
+            try { localStorage.setItem(key, next); } catch (e) {}
+            paint(next);
+        });
+    })();
+    </script>
+</body>
+</html>

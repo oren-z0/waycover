@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Wave hash</title>
+  <desc id="desc">Two centered, upright orange bars interrupted by two parallel orange waves, with transparent gaps at each crossing.</desc>
+  <defs>
+    <path id="wave" d="M24 115 C63 94 101 75 140 75 S217 94 256 115 S333 155 372 155 S449 136 488 115 L488 185 C449 206 411 225 372 225 S295 206 256 185 S179 145 140 145 S63 164 24 185 Z"/>
+    <mask id="gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+      <rect width="512" height="512" fill="white"/>
+      <g fill="black" stroke="black" stroke-width="26" stroke-linejoin="round">
+        <use href="#wave"/>
+        <use href="#wave" transform="translate(0 212)"/>
+      </g>
+    </mask>
+  </defs>
+  <g fill="#FF7900" mask="url(#gaps)">
+    <rect x="131" y="24" width="74" height="464"/>
+    <rect x="307" y="24" width="74" height="464"/>
+  </g>
+  <g fill="#FF7900">
+    <use href="#wave"/>
+    <use href="#wave" transform="translate(0 212)"/>
+  </g>
+</svg>
