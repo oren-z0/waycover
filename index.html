@@ -63,7 +63,7 @@
         <p>The request covers the default offered to a single signer: one seed, typically held on one device. Which soft fork activates is separate. A wallet agrees with Waycover when all four of the following hold.</p>
 
         <h3>1. Both curves on the everyday leaf</h3>
-        <p>One leaf requires a <code>secp256k1</code> signature and a <code>secp521r1</code> (a.k.a P-521) signature. Ordinary payments spend this leaf. Two signatures cost more than one. If either curve still holds, that signature is enough to refuse the spend.</p>
+        <p>One leaf requires a <code>secp256k1</code> signature and a <code>secp521r1</code> (a.k.a P-521) signature. Ordinary payments spend this leaf. Two signatures cost more than one. If either curve still holds, that signature is enough to refuse the spend. Each curve has its own private key, derived from the same seed with domain separation: a hash such as SHA-256 or SHA-512 over a distinct prefix, or HMAC under a distinct key.</p>
 
         <h3>2. SHRINCS, plus a curve, on the other leaf</h3>
         <p>The other leaf requires a <a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md">SHRINCS</a> signature and a signature from at least one of the two curves. SHRINCS is hash-based, so a failure of elliptic curves does not by itself strand the coin. The curve sits beside it because stateful SHRINCS depends on state, and if the state is lost, reused, or misused by whoever was trusted with it, the curve signature is what stands in the way - it slows that attacker. No other leaf should allow a spend that a script can satisfy with SHRINCS alone, or with a single curve alone.</p>
@@ -133,7 +133,7 @@
 
     <footer class="colophon">
         <div class="footer-meta">
-            <div>Last updated: 21&nbsp;December 2026</div>
+            <div>Last updated: 22&nbsp;December 2026</div>
         </div>
     </footer>
 
