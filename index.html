@@ -47,7 +47,7 @@
         <img class="logo" src="logo.svg" alt="Waycover mark: a hash whose crossbars are tildes">
         <div>
             <h1>Waycover</h1>
-            <p class="subtitle">Both curves, until we can see.</p>
+            <p class="subtitle">Both curves, until we know more.</p>
         </div>
     </header>
 
@@ -66,7 +66,7 @@
         <p>One leaf requires a <code>secp256k1</code> signature and a <code>secp521r1</code> (a.k.a P-521) signature. Ordinary payments spend this leaf. Two signatures cost more than one. If either curve still holds, that signature is enough to refuse the spend.</p>
 
         <h3>2. SHRINCS, plus a curve, on the other leaf</h3>
-        <p>The other leaf requires a <a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md">SHRINCS</a> signature and a signature from at least one of the two curves. SHRINCS is hash-based, so a failure of elliptic curves does not by itself strand the coin. The curve sits beside it because stateful SHRINCS depends on state, and if the state is lost, reused, or misused by whoever was trusted with it, the curve signature is what stands in the way - it slows that attacker.</p>
+        <p>The other leaf requires a <a href="https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md">SHRINCS</a> signature and a signature from at least one of the two curves. SHRINCS is hash-based, so a failure of elliptic curves does not by itself strand the coin. The curve sits beside it because stateful SHRINCS depends on state, and if the state is lost, reused, or misused by whoever was trusted with it, the curve signature is what stands in the way - it slows that attacker. No other leaf should allow a spend that a script can satisfy with SHRINCS alone, or with a single curve alone.</p>
 
         <h3>3. A warning on every other single-signer setup</h3>
         <p>A different arrangement is allowed. Some cost less to spend, because they put fewer signatures on chain, or smaller ones. Before such a wallet is created, a warning has to carry the fact that the setup is weaker than this default and is not recommended for a large amount.</p>
